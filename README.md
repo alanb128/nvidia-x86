@@ -1,5 +1,9 @@
 # nvidia-x86 on balena
-Example of using an Nvidia GPU in an x86 device on the balena platform. See the accompanying [blog post](https://www.balena.io/blog/how-to-use-nvidia-gpu-on-x86-device-balenaOS/) for more details!
+Example of using an Nvidia GPU in an x86 device on the balena platform.
+
+This project shows you how to build the required kernel modules drivers for your GPU, and optionally load firmware onto the device.
+
+See the accompanying [blog post](https://www.balena.io/blog/how-to-use-nvidia-gpu-on-x86-device-balenaOS/) for more details!
 
 <img src="video_balena_x86.jpg">
 
@@ -7,14 +11,14 @@ Note that although these examples should work as-is, the resulting images are qu
 
 | Service | Image Size | Description |
 | ------------ | ----------- | ----------- |
-| gpu | 2.28 GB | main example - downloads, builds and installs gpu kernel modules |
-| cuda | 8.60 GB | example container with CUDA toolkit installed |
-| app | 7.26 GB | example of app container installing PyTorch |
-| nv-pytorch | 14.96 GB | example of using an Nvidia base image for PyTorch |
+| gpu | 2.28 GB | main example - downloads, builds and installs gpu kernel modules (required)|
+| cuda | 8.60 GB | example container with CUDA toolkit installed (optional)|
+| app | 7.26 GB | example of app container installing PyTorch (optional) |
+| nv-pytorch | 14.96 GB | example of using an Nvidia base image for PyTorch  (optional)|
 
 ## How it works
 ### gpu container
-This is the main container in this example and the only one you need to obtain GPU access from within your container or for any other containers in the application. It downloads the kernel source files for our exact OS version and uses them, along with the driver file downloaded from Nvidia to build the required Nvidia kernel modules. Finally, the `entry.sh` file unloads the current Nouveau driver if it's running and loads the Nvidia modules.
+This is the main container in this example and the only one you need to obtain GPU access from within your container or for any other containers in the application. It downloads the kernel source files for our exact OS version and uses them, along with the driver file downloaded from Nvidia to build the required Nvidia kernel modules. Finally, the `entry.sh` file unloads the current Nouveau driver if it's running and loads the Nvidia modules. You can also optionally load firmware onto the GPU from this script if your device requires it.
 
 In some cases, the device may have trouble unloading the Noveau driver. See [this post](https://forums.balena.io/t/blacklist-drivers-in-host-os/163437/25) for an alternate script that may be helpful.
 
@@ -26,7 +30,11 @@ Before using this example, you'll need to make sure that you've set the variable
 - `YOCTO_VERSION` is the version of Yocto Linux used to build your version of balenaOS. You can find it by logging into your host OS and typing: `uname -r`
 - `NVIDIA_DRIVER_VERSION` is the version of the Nvidia driver you want to download and build using the list found [here]( https://www.nvidia.com/en-us/drivers/unix/) Usually, you can use the "Latest Production Branch Version". Be sure to use the exact same driver version in any other containers that need access to the GPU. 
 
-NOTE: If you are trying to use this example with balenaOS < 3.0 change any occurences of `kernel_modules_headers` (such as in line 30 of the gpu Dockerfile) to `kernel-source`.
+**Important notes:**
+
+- If you are trying to use this example with balenaOS < 3.0 change any occurences of `kernel_modules_headers` (such as in line 30 of the gpu Dockerfile) to `kernel-source`.
+- There are two types of drivers available for NVIDIA GPUs: The proprietary one and an open source one. Per NVIDIA, "new GPUs are likely to be better supported by the open driver, while the proprietary driver is better for older cards." This example defaults to the proprietary driver - see the comments in the Dockerfile to change to the open source driver.
+- If your GPU requires firmware to be loaded, see the comments in the `entry.sh` file to enable this functionality.
 
 If this container is set up and running properly, you should see the output below (for your gpu model) in the terminal:
 ```
