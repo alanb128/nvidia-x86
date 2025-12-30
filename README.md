@@ -33,7 +33,7 @@ Before using this example, you'll need to make sure that you've set the variable
 **Important notes:**
 
 - If you are trying to use this example with balenaOS < 3.0 change any occurences of `kernel_modules_headers` (such as in line 30 of the gpu Dockerfile) to `kernel-source`.
-- There are two types of drivers available for NVIDIA GPUs: A proprietary one and an open source one. Per NVIDIA, "new GPUs are likely to be better supported by the open driver, while the proprietary driver is better for older cards." This example defaults to the proprietary driver - see the comments in the Dockerfile to change to the open source driver. Check dmesg for errors that may help you decide which one to use, for example: `NVRM: installed in this system requires use of the NVIDIA open kernel modules.`
+- There are two types of drivers available for NVIDIA GPUs: A proprietary one and an open source one. Per NVIDIA, "new GPUs are likely to be better supported by the open driver, while the proprietary driver is better for older cards." This example defaults to the open source driver - see the comments in the Dockerfile to change to the proprietary driver. Check dmesg for errors that may help you decide which one to use, for example: `NVRM: installed in this system requires use of the NVIDIA open kernel modules.`
 - If your GPU requires firmware to be loaded, see the comments in the `entry.sh` file to enable this functionality.
 
 If this container is set up and running properly, you should see the output below (for your gpu model) in the terminal:
