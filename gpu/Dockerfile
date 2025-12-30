@@ -36,7 +36,8 @@ RUN install_packages libglvnd-dev
 
 WORKDIR /usr/src/nvidia
 
-# Download and compile NVIDIA driver
+# Download and compile NVIDIA open source driver
+# to change to the proprietary driver, remove "-open" from the "make" line below
 RUN \
     curl -fsSL -O https://us.download.nvidia.com/XFree86/Linux-x86_64/$NVIDIA_DRIVER_VERSION/$NVIDIA_DRIVER.run && \
     chmod +x ./${NVIDIA_DRIVER}.run && \
@@ -67,11 +68,12 @@ RUN \
     --kernel-name=${YOCTO_KERNEL} \
     --skip-depmod \
     --expert && \
-    make -C ${NVIDIA_DRIVER}/kernel KERNEL_MODLIB=/usr/src/kernel_source IGNORE_CC_MISMATCH=1 modules
+    make -C ${NVIDIA_DRIVER}/kernel-open KERNEL_MODLIB=/usr/src/kernel_source IGNORE_CC_MISMATCH=1 modules
 
 WORKDIR /nvidia/driver
 
-RUN find /usr/src/nvidia/${NVIDIA_DRIVER}/kernel -name "*.ko" -exec mv {} . \;
+# to change to the proprietary driver, remove "-open" from the "find" line below:
+RUN find /usr/src/nvidia/${NVIDIA_DRIVER}/kernel-open -name "*.ko" -exec mv {} . \;
 
 WORKDIR /usr/src/app
 COPY *.sh ./
