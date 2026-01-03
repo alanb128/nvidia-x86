@@ -20,8 +20,6 @@ Note that although these examples should work as-is, the resulting images are qu
 ### gpu container
 This is the main container in this example and the only one you need to obtain GPU access from within your container or for any other containers in the application. It downloads the kernel source files for our exact OS version and uses them, along with the driver file downloaded from Nvidia to build the required Nvidia kernel modules. Finally, the `entry.sh` file unloads the current Nouveau driver if it's running and loads the Nvidia modules. You can also optionally load firmware onto the GPU from this script if your device requires it.
 
-In some cases, the device may have trouble unloading the Noveau driver. See [this post](https://forums.balena.io/t/blacklist-drivers-in-host-os/163437/25) for an alternate script that may be helpful.
-
 This container also provides CUDA compiled application support, though not development support - see the CUDA container example for development use. You could use this image as a base image, build on top of the current example, or use alongside other containers to provide them with gpu access.
 
 Before using this example, you'll need to make sure that you've set the variables at the top of the Dockerfile:
@@ -33,8 +31,8 @@ Before using this example, you'll need to make sure that you've set the variable
 **Important notes:**
 
 - If you are trying to use this example with balenaOS < 3.0 change any occurences of `kernel_modules_headers` (such as in line 30 of the gpu Dockerfile) to `kernel-source`.
-- There are two types of drivers available for NVIDIA GPUs: A proprietary one and an open source one. Per NVIDIA, "new GPUs are likely to be better supported by the open driver, while the proprietary driver is better for older cards." This example defaults to the open source driver - see the comments in the Dockerfile to change to the proprietary driver. (There are two small edits noted.) Check dmesg for errors that may help you decide which one to use, for example: `NVRM: installed in this system requires use of the NVIDIA open kernel modules.`
-- If your GPU requires firmware to be loaded, see the comments in the `entry.sh` file to enable this functionality.
+- There are two types of drivers available for NVIDIA GPUs: A proprietary one and an open source one. Per NVIDIA, "new GPUs are likely to be better supported by the open driver, while the proprietary driver is better for older cards." This example defaults to the open source driver - see the comments in the Dockerfile to change to the proprietary driver. (There are two small edits required.) Check dmesg for errors that may help you decide which one to use, for example: `NVRM: installed in this system requires use of the NVIDIA open kernel modules.`
+- The `entry.sh` file adds a firmware path to the kernel and copies firmware into that location in case your card needs to load it. Make sure to update the folder name in the source file path to match the NVIDIA driver version used in your Dockerfile.
 
 If this container is set up and running properly, you should see the output below (for your gpu model) in the terminal:
 ```
@@ -164,6 +162,8 @@ gpu  insmod: ERROR: could not insert module /nvidia/driver/nvidia-modeset.ko: Fi
 gpu  insmod: ERROR: could not insert module /nvidia/driver/nvidia-uvm.ko: File exists
 ```
 As long as the proper GPU information output (shown above in the gpu container section) is displayed, you can generally ignore these messages. It usually occurs when you have pushed a new release and the startup scripts run more than once. Rebooting should clear the error.
+
+- The error `rmmod: ERROR: Module nvidiafb is not currently loaded` can be ignored since not every card loads this driver.
 
 - If you see the following error or similar during the build process:
 ```
